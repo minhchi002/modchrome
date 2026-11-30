@@ -1,0 +1,41 @@
+{
+  "manifest_version": 3,
+  "name": "Hydro Live Chrome Theme Studio",
+  "version": "1.0.0",
+  "description": "Hydro Live D3D11 Video Overlay, Zero-Blur Liquid Glass, Sketch Reveal, Starfield Boot HUD & Dynamic Themes for Google Chrome.",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA5540kj8pez8QeHNFM/N1dtdw8QNMRRQ5+KEwvm51wR/tUNDZ5G8aWTkSQl1NUPEBlVt1Vvv7+W/t9l6BUlxa7yc2eH3eXA7bAZDo4Y2eAuUOXxC4NpcVNCK33ahDjcRK3rh2kSEH5FAtK4+S2Q2AGFq6JNIw47nwg6Hvpu/n+nfxyp0j8V2BNI0zY6fLaNepf3oAFFMjNigOvyS3r/NhZYdCAefsotwARZtmjlEG39qnknlRaRVEiG+kHEGcz9qzMDqGtJqA3bIqHunMkOQvpf1T+B1xY5dbhpuzsyfZ3bqCjWboKdj+4elrafg78HlguAkZetPVUAGK01w8mM3BbQIDAQAB",
+  "icons": {
+    "128": "icons/icon128.png"
+  },
+  "chrome_url_overrides": {
+    "newtab": "newtab.html"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Hydro Chrome Studio"
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "permissions": [
+    "storage",
+    "topSites",
+    "tabs",
+    "downloads",
+    "nativeMessaging",
+    "offscreen"
+  ],
+  "host_permissions": [
+    "http://127.0.0.1/*",
+    "http://*/*",
+    "https://*/*"
+  ],
+  "content_scripts": [
+    {
+      "matches": ["http://*/*", "https://*/*"],
+      "js": ["content.js"],
+      "css": ["content.css"],
+      "run_at": "document_start"
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+[target.x86_64-pc-windows-gnu]
+rustflags = [
+  "-C", "target-cpu=znver1",
+  "-C", "link-arg=-Wl,--nxcompat",
+  "-C", "link-arg=-Wl,--dynamicbase",
+  "-C", "link-arg=-Wl,--high-entropy-va",
+]

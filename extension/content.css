@@ -1,0 +1,27 @@
+html[data-hydro-scrollbars="1"] {
+  scrollbar-width: thin;
+  scrollbar-color: var(--hydro-accent, #38bdf8) rgba(8, 12, 24, 0.28);
+}
+
+html[data-hydro-scrollbars="1"] ::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+html[data-hydro-scrollbars="1"] ::-webkit-scrollbar-track {
+  background: rgba(8, 12, 22, 0.25);
+}
+
+html[data-hydro-scrollbars="1"] ::-webkit-scrollbar-thumb {
+  background: var(--hydro-accent-soft, rgba(56, 189, 248, 0.45));
+  border-radius: 9999px;
+}
+
+html[data-hydro-scrollbars="1"] ::-webkit-scrollbar-thumb:hover {
+  background: var(--hydro-accent, #38bdf8);
+}
+
+html[data-hydro-dark-glass="1"][data-hydro-site-dark="1"] ::selection {
+  background: var(--hydro-accent-soft, rgba(56, 189, 248, 0.32));
+  color: #ffffff;
+}
