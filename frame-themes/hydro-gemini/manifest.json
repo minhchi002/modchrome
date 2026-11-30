@@ -1,0 +1,25 @@
+{
+  "manifest_version": 3,
+  "name": "Hydro Chrome — Gemini-chan Violet Frame",
+  "version": "1.0.0",
+  "description": "Snowy Violet & Neon Pink-Purple chrome frame colors synced with Hydro Live Theme.",
+  "theme": {
+    "colors": {
+      "frame": [10, 8, 20],
+      "frame_inactive": [14, 11, 26],
+      "toolbar": [15, 12, 28],
+      "tab_text": [248, 250, 252],
+      "tab_background_text": [216, 195, 245],
+      "tab_background_text_inactive": [156, 142, 184],
+      "bookmark_text": [233, 224, 250],
+      "omnibox_background": [16, 12, 32],
+      "omnibox_text": [248, 250, 252],
+      "ntp_background": [10, 8, 20],
+      "ntp_text": [248, 250, 252],
+      "toolbar_button_icon": [192, 132, 252]
+    },
+    "tints": {
+      "buttons": [0.76, 0.80, 0.72]
+    }
+  }
+}

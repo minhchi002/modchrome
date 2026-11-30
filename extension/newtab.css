@@ -544,6 +544,135 @@ html, body {
   font-size: 12px;
 }
 
+.studio-panel {
+  display: none;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.studio-panel.active {
+  display: flex;
+}
+
+.studio-section-title {
+  margin: 0;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--hydro-primary);
+  letter-spacing: 0.02em;
+}
+
+.studio-input,
+.studio-select,
+.studio-textarea {
+  background: rgba(8, 12, 24, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 8px;
+  color: #f8fafc;
+  font-size: 12.5px;
+  font-family: inherit;
+  padding: 6px 10px;
+  outline: none;
+}
+
+.studio-input:focus,
+.studio-select:focus,
+.studio-textarea:focus {
+  border-color: var(--hydro-primary);
+}
+
+.studio-textarea {
+  width: 100%;
+  min-height: 74px;
+  resize: vertical;
+  line-height: 1.45;
+}
+
+.ctrl-range-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.studio-range {
+  accent-color: var(--hydro-primary);
+  width: 150px;
+  cursor: pointer;
+}
+
+.ctrl-val {
+  min-width: 44px;
+  text-align: right;
+  font-size: 12px;
+  color: #cbd5e1;
+  font-variant-numeric: tabular-nums;
+}
+
+.studio-check {
+  width: 17px;
+  height: 17px;
+  accent-color: var(--hydro-primary);
+  cursor: pointer;
+}
+
+.studio-color {
+  width: 36px;
+  height: 28px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 6px;
+  background: transparent;
+  padding: 1px;
+  cursor: pointer;
+}
+
+.preset-title {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #f8fafc;
+}
+
+.preset-concept {
+  font-size: 11.5px;
+  color: #94a3b8;
+  line-height: 1.35;
+}
+
+.shortcut-modal {
+  width: 100%;
+  max-width: 400px;
+  background: var(--hydro-modal-bg);
+  border: 1.2px solid var(--hydro-border);
+  border-radius: 16px;
+  padding: 20px 22px;
+  box-shadow: 0 20px 56px rgba(0, 0, 0, 0.85), 0 0 24px var(--hydro-glow);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.hydro-toast {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 2147483600;
+  padding: 10px 16px;
+  border-radius: 10px;
+  background: var(--hydro-modal-bg);
+  border: 1px solid var(--hydro-primary);
+  color: #f8fafc;
+  font-size: 12.5px;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.65), 0 0 14px var(--hydro-glow);
+  opacity: 0;
+  transform: translateY(10px);
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.hydro-toast.show {
+  opacity: 1;
+  transform: translateY(0);
+}
+
 /* Monochrome Starfield Boot HUD */
 #hydro-boot-overlay {
   position: fixed; inset: 0; z-index: 2147483000; background: #000;

@@ -1,0 +1,25 @@
+{
+  "manifest_version": 3,
+  "name": "Hydro Chrome — Midnight Obsidian Frame",
+  "version": "1.0.0",
+  "description": "Ultra-minimal deep obsidian & soft violet chrome frame colors.",
+  "theme": {
+    "colors": {
+      "frame": [7, 9, 16],
+      "frame_inactive": [10, 12, 20],
+      "toolbar": [13, 18, 30],
+      "tab_text": [248, 250, 252],
+      "tab_background_text": [186, 194, 214],
+      "tab_background_text_inactive": [132, 140, 160],
+      "bookmark_text": [226, 232, 240],
+      "omnibox_background": [15, 21, 36],
+      "omnibox_text": [248, 250, 252],
+      "ntp_background": [7, 9, 16],
+      "ntp_text": [248, 250, 252],
+      "toolbar_button_icon": [167, 139, 250]
+    },
+    "tints": {
+      "buttons": [0.72, 0.70, 0.74]
+    }
+  }
+}

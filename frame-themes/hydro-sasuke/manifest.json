@@ -1,0 +1,25 @@
+{
+  "manifest_version": 3,
+  "name": "Hydro Chrome — Sasuke Sharingan Frame",
+  "version": "1.0.0",
+  "description": "Crimson & Rinnegan Violet chrome frame colors synced with Hydro Live Theme.",
+  "theme": {
+    "colors": {
+      "frame": [14, 5, 10],
+      "frame_inactive": [18, 8, 14],
+      "toolbar": [20, 8, 14],
+      "tab_text": [250, 245, 248],
+      "tab_background_text": [235, 185, 195],
+      "tab_background_text_inactive": [168, 134, 145],
+      "bookmark_text": [245, 220, 226],
+      "omnibox_background": [24, 9, 16],
+      "omnibox_text": [250, 245, 248],
+      "ntp_background": [14, 5, 10],
+      "ntp_text": [250, 245, 248],
+      "toolbar_button_icon": [239, 68, 68]
+    },
+    "tints": {
+      "buttons": [0.98, 0.82, 0.62]
+    }
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "name": "com.hydro.chrome.theme",
+  "description": "Hydro Chrome Theme Native Messaging Daemon Bridge",
+  "path": "HydroChromeDaemon.exe",
+  "type": "stdio",
+  "allowed_origins": [
+    "chrome-extension://lkekedogpddljlcbfoidcilhjkoajeec/"
+  ]
+}

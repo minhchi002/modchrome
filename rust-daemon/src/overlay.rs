@@ -49,7 +49,7 @@ use windows::Win32::System::Com::{
     CLSCTX_INPROC_SERVER, COINIT_APARTMENTTHREADED, CoCreateInstance, CoInitializeEx,
     CoUninitialize,
 };
-use windows::Win32::System::LibraryLoader::GetModuleHandleW;
+use windows::Win32::System::LibraryLoader::{GetModuleHandleW, GetProcAddress, LoadLibraryW};
 use windows::Win32::System::Threading::{GetCurrentProcess, OpenProcess, PROCESS_QUERY_LIMITED_INFORMATION, SetProcessWorkingSetSize};
 use windows::Win32::UI::Accessibility::{HWINEVENTHOOK, SetWinEventHook, UnhookWinEvent};
 use windows::Win32::UI::WindowsAndMessaging::{
@@ -66,7 +66,7 @@ use windows::Win32::UI::WindowsAndMessaging::{
     WM_NCHITTEST, WM_TIMER, WNDCLASSEXW, WS_CAPTION, WS_EX_LAYERED, WS_EX_NOACTIVATE,
     WS_EX_NOREDIRECTIONBITMAP, WS_EX_TOOLWINDOW, WS_EX_TOPMOST, WS_EX_TRANSPARENT, WS_POPUP,
 };
-use windows_core::{BSTR, Interface, PCWSTR, implement, w};
+use windows_core::{BSTR, Interface, PCSTR, PCWSTR, implement, w};
 
 use crate::config::{OverlayDirective, normalize_user_media_name};
 use crate::http_server::ServerBridge;
@@ -88,14 +88,27 @@ const DWMWA_BORDER_COLOR: u32 = 34;
 const DWMWCP_ROUND: u32 = 2;
 const DWMWA_COLOR_DEFAULT: u32 = 0xFFFF_FFFF;
 
-#[link(name = "dwmapi")]
-unsafe extern "system" {
-    fn DwmSetWindowAttribute(
-        hwnd: HWND,
-        dw_attribute: u32,
-        pv_attribute: *const c_void,
-        cb_attribute: u32,
-    ) -> i32;
+type DwmSetWindowAttributeFn = unsafe extern "system" fn(HWND, u32, *const c_void, u32) -> i32;
+
+#[allow(non_snake_case)]
+unsafe fn DwmSetWindowAttribute(
+    hwnd: HWND,
+    dw_attribute: u32,
+    pv_attribute: *const c_void,
+    cb_attribute: u32,
+) -> i32 {
+    static DWM_FN: OnceLock<Option<DwmSetWindowAttributeFn>> = OnceLock::new();
+    let func = *DWM_FN.get_or_init(|| unsafe {
+        let Ok(hmod) = LoadLibraryW(w!("dwmapi.dll")) else {
+            return None;
+        };
+        GetProcAddress(hmod, PCSTR(b"DwmSetWindowAttribute\0".as_ptr()))
+            .map(|p| std::mem::transmute::<_, DwmSetWindowAttributeFn>(p))
+    });
+    match func {
+        Some(f) => unsafe { f(hwnd, dw_attribute, pv_attribute, cb_attribute) },
+        None => -1,
+    }
 }
 
 #[link(name = "kernel32")]

@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>New Tab • Hydro Chrome Studio</title>
+  <link rel="icon" type="image/png" href="icons/icon128.png" />
+  <link rel="stylesheet" href="newtab.css" />
+</head>
+<body>
+  <div id="live-bg-layer">
+    <video id="live-bg-video" autoplay loop muted playsinline crossorigin="anonymous"></video>
+    <img id="live-bg-img" alt="" crossorigin="anonymous" />
+    <div id="live-bg-scrim"></div>
+  </div>
+
+  <canvas id="sketch-reveal-canvas"></canvas>
+
+  <main id="stage">
+    <header class="topbar">
+      <div class="topbar-actions">
+        <button id="btn-daemon-status" class="glass-pill" type="button" title="Kiểm tra / Khởi động Hydro Chrome Daemon">
+          <span class="status-dot offline" id="daemon-dot"></span>
+          <span id="daemon-status-text">Đang kết nối Daemon...</span>
+        </button>
+        <button id="btn-active-theme" class="glass-pill" type="button" title="Đổi giao diện nhanh">
+          <span>✦</span>
+          <span id="active-theme-name">One Piece Sunny</span>
+        </button>
+      </div>
+      <div class="topbar-actions">
+        <button id="btn-boot-replay" class="glass-pill" type="button" title="Phát lại Starfield Boot HUD">✦ Boot HUD</button>
+        <button id="btn-sketch-replay" class="glass-pill" type="button" title="Phát lại Sketch Bloom Reveal">✎ Sketch</button>
+        <button id="btn-voice-test" class="glass-pill" type="button" title="Nghe thử Tawa Voice">♪ Voice</button>
+        <button id="btn-open-studio" class="glass-pill" type="button" title="Mở Theme Studio (Ctrl+Shift+H)">⚙ Studio</button>
+      </div>
+    </header>
+
+    <section class="center-hero">
+      <div class="clock-wrap">
+        <div id="clock-time" class="clock-time">00:00</div>
+        <div id="clock-date" class="clock-date">HYDRO CHROME</div>
+      </div>
+
+      <div id="greeting-line" class="greeting-line">Chào mừng Sensei quay lại — hôm nay mình mở gì đây?</div>
+
+      <div id="composer-frame" class="composer-frame" data-ornament="1">
+        <form id="search-form" class="composer-card">
+          <select id="engine-select" class="engine-select" aria-label="Công cụ tìm kiếm">
+            <option value="google">Google</option>
+            <option value="bing">Bing</option>
+            <option value="duckduckgo">DuckDuckGo</option>
+            <option value="youtube">YouTube</option>
+            <option value="github">GitHub</option>
+          </select>
+          <input
+            id="search-input"
+            class="search-input"
+            type="search"
+            placeholder="Tìm kiếm trên web hoặc nhập địa chỉ URL..."
+            autocomplete="off"
+            autofocus
+          />
+          <button class="search-btn" type="submit">Tìm</button>
+        </form>
+      </div>
+
+      <div class="shortcuts-wrap">
+        <div id="shortcuts-grid" class="shortcuts-grid"></div>
+        <button id="btn-add-shortcut" class="btn-sm" type="button">+ Thêm lối tắt</button>
+      </div>
+    </section>
+
+    <footer class="bottom-bar">
+      <span id="footer-mode-info">Hydro Chrome • Zero-Blur Liquid Glass</span>
+      <span id="footer-hint">Ctrl+Shift+H: Studio • Direct3D 11 Live Overlay</span>
+    </footer>
+  </main>
+
+  <!-- Theme Studio Modal -->
+  <div id="studio-backdrop" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="studio-title">
+    <div class="studio-dialog">
+      <div class="studio-header">
+        <div>
+          <strong id="studio-title" style="font-size:15px;letter-spacing:0.03em">✦ Hydro Chrome Theme Studio</strong>
+          <div class="ctrl-sub" id="studio-daemon-badge">Daemon: đang kiểm tra...</div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <button id="btn-sync-daemon" class="btn-sm" type="button">⟳ Đồng bộ</button>
+          <button id="btn-close-studio" class="btn-sm" type="button">✕ Đóng</button>
+        </div>
+      </div>
+
+      <div class="studio-tabs" id="studio-tabs">
+        <button class="studio-tab active" data-tab="themes" type="button">🎨 Giao diện &amp; Màu</button>
+        <button class="studio-tab" data-tab="media" type="button">🎬 Video &amp; Ảnh nền</button>
+        <button class="studio-tab" data-tab="overlay" type="button">⚡ D3D11 Overlay</button>
+        <button class="studio-tab" data-tab="fx" type="button">✨ Hiệu ứng &amp; Voice</button>
+      </div>
+
+      <div class="studio-body">
+        <!-- Tab 1: Themes -->
+        <div class="studio-panel active" data-panel="themes">
+          <div class="studio-section">
+            <h3 class="studio-section-title">Bảng màu Preset</h3>
+            <div id="preset-grid" class="preset-grid"></div>
+          </div>
+
+          <div class="studio-section">
+            <h3 class="studio-section-title">Tùy chỉnh Hiển thị &amp; Kính</h3>
+            <div class="ctrl-row">
+              <div>
+                <div class="ctrl-label">Màu nhấn &amp; Viền cửa sổ</div>
+                <div class="ctrl-sub">Đồng bộ viền DWM và thanh cuộn trang web</div>
+              </div>
+              <div style="display:flex;gap:8px;align-items:center">
+                <input id="cfg-accent-color" class="studio-color" type="color" value="#38bdf8" />
+                <button id="btn-reset-accent" class="btn-sm" type="button">Theo Preset</button>
+              </div>
+            </div>
+
+            <div class="ctrl-row">
+              <div>
+                <div class="ctrl-label">Bật hình nền New Tab</div>
+                <div class="ctrl-sub">Tắt để dùng nền tối siêu nhẹ</div>
+              </div>
+              <input id="cfg-wp-enabled" class="studio-check" type="checkbox" />
+            </div>
+
+            <div class="ctrl-row">
+              <div>
+                <div class="ctrl-label">Chế độ nền</div>
+                <div class="ctrl-sub">Video động MP4 hoặc Ảnh tĩnh HD</div>
+              </div>
+              <select id="cfg-wp-mode" class="studio-select">
+                <option value="video">Video động (MP4)</option>
+                <option value="image">Ảnh tĩnh HD</option>
+              </select>
+            </div>
+
+            <div class="ctrl-row">
+              <div>
+                <div class="ctrl-label">Độ tối lớp phủ (Scrim)</div>
+                <div class="ctrl-sub">Giữ chữ đồng hồ &amp; phím tắt dễ đọc</div>
+              </div>
+              <div class="ctrl-range-wrap">
+                <input id="cfg-dimming" class="studio-range" type="range" min="0" max="75" step="1" />
+                <span id="val-dimming" class="ctrl-val">32%</span>
+              </div>
+            </div>
+
+            <div class="ctrl-row">
+              <div>
+                <div class="ctrl-label">Độ mờ Pre-baked Glass</div>
+                <div class="ctrl-sub">Zero Live Blur — render 1 lần bằng Canvas</div>
+              </div>
+              <div class="ctrl-range-wrap">
+                <input id="cfg-glass-blur" class="studio-range" type="range" min="0" max="18" step="1" />
+                <span id="val-glass-blur" class="ctrl-val">8px</span>
+              </div>
+            </div>
+
+            <div class="ctrl-row">
+              <div>
+                <div class="ctrl-label">Định dạng đồng hồ 24 giờ</div>
+                <div class="ctrl-sub">Bật: 16:45 • Tắt: 04:45 PM</div>
+              </div>
+              <input id="cfg-clock24h" class="studio-check" type="checkbox" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 2: Media -->
+        <div class="studio-panel" data-panel="media">
+          <div class="studio-section">
+            <h3 class="studio-section-title">Tải lên Video / Ảnh / Voice (qua Daemon)</h3>
+            <div class="ctrl-row">
+              <div>
+                <div class="ctrl-label">Chọn tệp từ máy (.mp4, .webp, .png, .mp3...)</div>
+                <div class="ctrl-sub">Tự chống trùng bằng BLAKE3 và lưu vào user_media/</div>
+              </div>
+              <div style="display:flex;gap:8px;align-items:center">
+                <input id="media-upload-input" type="file" accept="video/*,image/*,audio/*" hidden />
+                <button id="btn-upload-media" class="btn-primary" type="button">+ Tải lên Media</button>
+              </div>
+            </div>
+            <div class="ctrl-row">
+              <div class="ctrl-sub" id="active-media-readout">Video: mặc định • Ảnh: mặc định</div>
+              <button id="btn-clear-custom-media" class="btn-sm" type="button">Khôi phục mặc định Preset</button>
+            </div>
+          </div>
+
+          <div class="studio-section">
+            <h3 class="studio-section-title">Kho Media có sẵn (Bundled Assets)</h3>
+            <div id="bundled-media-list" class="media-list"></div>
+          </div>
+
+          <div class="studio-section">
+            <h3 class="studio-section-title">Video người dùng (user_media)</h3>
+            <div id="user-videos-list" class="media-list"></div>
+            <h3 class="studio-section-title" style="margin-top:6px">Ảnh người dùng (user_media)</h3>
+            <div id="user-images-list" class="media-list"></div>
+            <h3 class="studio-section-title" style="margin-top:6px">Audio Voice người dùng (user_media)</h3>
+            <div id="user-audios-list" class="media-list"></div>
+          </div>
+        </div>
+
+        <!-- Tab 3: D3D11 Overlay -->
+        <div class="studio-panel" data-panel="overlay">
+          <div class="studio-section">
+            <h3 class="studio-section-title">Trạng thái Native Overlay (Direct3D 11 + DirectComposition)</h3>
+            <div class="ctrl-row">
+              <div>
+                <div class="ctrl-label" id="ov-status-line">Đang kiểm tra kết nối...</div>
+                <div class="ctrl-sub">Overlay phủ lên khung Chrome thực tế bằng phần cứng Rust</div>
+              </div>
+              <div style="display:flex;gap:8px">
+                <button id="btn-wake-daemon" class="btn-primary" type="button">⚡ Khởi động Daemon</button>
+                <button id="btn-refresh-overlay" class="btn-sm" type="button">⟳ Làm mới Overlay</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="studio-section">
+            <h3 class="studio-section-title">Cấu hình Overlay &amp; DWM</h3>
+            <div class="ctrl-row">
+              <div>
+                <div class="ctrl-label">Phạm vi hiển thị Video Overlay</div>
+                <div class="ctrl-sub">Chọn vị trí video phủ lên cửa sổ Chrome</div>
+              </div>
+              <select id="cfg-overlay-scope" class="studio-select">
+                <option value="chrome_bar">Thanh Tab &amp; Địa chỉ (Khuyên dùng)</option>
+                <option value="smart_full">Toàn cửa sổ thông minh</option>
+                <option value="always_full">Luôn toàn cửa sổ</option>
+                <option value="off">Tắt Video Overlay</option>
+              </select>
+            </div>
+
+            <div class="ctrl-row">
+              <div>
+                <div class="ctrl-label">Độ đậm Video Overlay</div>
+                <div class="ctrl-sub">Mức trong suốt khi phủ lên giao diện Chrome</div>
+              </div>
+              <div class="ctrl-range-wrap">
+                <input id="cfg-overlay-opacity" class="studio-range" type="range" min="5" max="75" step="1" />
+                <span id="val-overlay-opacity" class="ctrl-val">34%</span>
+              </div>
+            </div>
+
+            <div class="ctrl-row">
+              <div>
+                <div class="ctrl-label">Chiều cao thanh Chrome Bar</div>
+                <div class="ctrl-sub">Áp dụng khi chọn phạm vi Thanh Tab &amp; Địa chỉ</div>
+              </div>
+              <div class="ctrl-range-wrap">
+                <input id="cfg-overlay-toolbar" class="studio-range" type="range" min="56" max="220" step="2" />
+                <span id="val-overlay-toolbar" class="ctrl-val">98px</span>
+              </div>
+            </div>
+
+            <div class="ctrl-row">
+              <div>
+                <div class="ctrl-label">Kiểu lấp đầy (Fill Mode)</div>
+                <div class="ctrl-sub">Tỉ lệ khung hình video trên overlay</div>
+              </div>
+              <select id="cfg-overlay-fill" class="studio-select">
+                <option value="scale">Scale to Fill (Phủ kín)</option>
+                <option value="plain">Keep Aspect</option>
+                <option value="tile">Tile</option>
+              </select>
+            </div>
+
+            <div class="ctrl-row">
+              <div>
+                <div class="ctrl-label">Bộ lọc Smart Glow Shader</div>
+                <div class="ctrl-sub">Giữ vùng tối trong suốt để chữ trên tab luôn rõ nét</div>
+              </div>
+              <input id="cfg-smart-glow" class="studio-check" type="checkbox" />
+            </div>
+
+            <div class="ctrl-row">
+              <div>
+                <div class="ctrl-label">Tự tạm dừng khi chuyển ứng dụng / thu nhỏ</div>
+                <div class="ctrl-sub">Tiết kiệm GPU &amp; pin khi không dùng Chrome</div>
+              </div>
+              <input id="cfg-autopause" class="studio-check" type="checkbox" />
+            </div>
+
+            <div class="ctrl-row">
+              <div>
+                <div class="ctrl-label">Nhuộm viền cửa sổ Chrome (DWM Border)</div>
+                <div class="ctrl-sub">Đồng bộ màu viền Windows 11 theo theme đang chọn</div>
+              </div>
+              <input id="cfg-dwm-border" class="studio-check" type="checkbox" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 4: FX, Voice & Backup -->
+        <div class="studio-panel" data-panel="fx">
+          <div class="studio-section">
+            <h3 class="studio-section-title">Hiệu ứng Khởi động &amp; Lời chào</h3>
+            <div class="ctrl-row">
+              <div>
+                <div class="ctrl-label">Starfield Boot HUD</div>
+                <div class="ctrl-sub">Tần suất phát chuỗi khởi động phong cách Starfield</div>
+              </div>
+              <div style="display:flex;gap:8px;align-items:center">
+                <select id="cfg-boot-mode" class="studio-select">
+                  <option value="session">Mỗi phiên mở trình duyệt</option>
+                  <option value="always">Mỗi lần mở New Tab</option>
+                  <option value="off">Tắt</option>
+                </select>
+                <button id="btn-test-boot" class="btn-sm" type="button">Chạy thử</button>
+              </div>
+            </div>
+
+            <div class="ctrl-row">
+              <div>
+                <div class="ctrl-label">Sketch Bloom Reveal</div>
+                <div class="ctrl-sub">Phác họa nét vẽ viền ảnh nền rồi nở màu khi mở tab</div>
+              </div>
+              <div style="display:flex;gap:8px;align-items:center">
+                <input id="cfg-sketch-reveal" class="studio-check" type="checkbox" />
+                <button id="btn-test-sketch" class="btn-sm" type="button">Chạy thử</button>
+              </div>
+            </div>
+
+            <div class="ctrl-row">
+              <div>
+                <div class="ctrl-label">Hiện lời chào Sensei (Mali Font)</div>
+                <div class="ctrl-sub">Chọn ngẫu nhiên 1 dòng mỗi lần mở tab mới</div>
+              </div>
+              <input id="cfg-tawa-greeting" class="studio-check" type="checkbox" />
+            </div>
+
+            <div>
+              <div class="ctrl-sub" style="margin-bottom:6px">Danh sách lời chào (mỗi dòng 1 câu):</div>
+              <textarea id="cfg-greetings-text" class="studio-textarea"></textarea>
+              <div style="display:flex;justify-content:flex-end;margin-top:6px">
+                <button id="btn-save-greetings" class="btn-sm" type="button">Lưu lời chào</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="studio-section">
+            <h3 class="studio-section-title">Tawa Voice &amp; Tiện ích Web</h3>
+            <div class="ctrl-row">
+              <div>
+                <div class="ctrl-label">Thông báo Voice khi tải xong (Downloads)</div>
+                <div class="ctrl-sub">Phát clip âm thanh từ kho voice khi download hoàn tất</div>
+              </div>
+              <div style="display:flex;gap:8px;align-items:center">
+                <input id="cfg-voice-enabled" class="studio-check" type="checkbox" />
+                <button id="btn-test-voice-modal" class="btn-sm" type="button">Nghe thử</button>
+              </div>
+            </div>
+
+            <div class="ctrl-row">
+              <div>
+                <div class="ctrl-label">Âm lượng Voice</div>
+              </div>
+              <div class="ctrl-range-wrap">
+                <input id="cfg-voice-vol" class="studio-range" type="range" min="0" max="100" step="5" />
+                <span id="val-voice-vol" class="ctrl-val">75%</span>
+              </div>
+            </div>
+
+            <div class="ctrl-row">
+              <div>
+                <div class="ctrl-label">Thanh cuộn màu theme trên mọi trang web</div>
+                <div class="ctrl-sub">Tô màu scrollbar theo Accent Color</div>
+              </div>
+              <input id="cfg-web-scrollbars" class="studio-check" type="checkbox" />
+            </div>
+
+            <div class="ctrl-row">
+              <div>
+                <div class="ctrl-label">Highlight vùng chọn kính tối</div>
+                <div class="ctrl-sub">Nhuộm màu khi bôi đen văn bản trên website nền tối</div>
+              </div>
+              <input id="cfg-web-dark-glass" class="studio-check" type="checkbox" />
+            </div>
+          </div>
+
+          <div class="studio-section">
+            <h3 class="studio-section-title">Sao lưu &amp; Khôi phục Cấu hình</h3>
+            <div class="ctrl-row">
+              <div class="ctrl-sub">Xuất hoặc nhập config.json</div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <button id="btn-export-cfg" class="btn-sm" type="button">⬇ Xuất JSON</button>
+                <input id="import-cfg-input" type="file" accept="application/json,.json" hidden />
+                <button id="btn-import-cfg" class="btn-sm" type="button">⬆ Nhập JSON</button>
+                <button id="btn-reset-all" class="btn-danger" type="button">↺ Đặt lại mặc định</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Shortcut Modal -->
+  <div id="shortcut-backdrop" class="modal-backdrop" role="dialog" aria-modal="true">
+    <form id="shortcut-form" class="shortcut-modal">
+      <strong style="font-size:14px">✦ Thêm lối tắt mới</strong>
+      <input id="sc-title" class="studio-input" type="text" placeholder="Tên hiển thị (VD: GitHub)" required />
+      <input id="sc-url" class="studio-input" type="text" placeholder="URL (VD: https://github.com)" required />
+      <div style="display:flex;justify-content:flex-end;gap:8px">
+        <button id="btn-cancel-shortcut" class="btn-sm" type="button">Hủy</button>
+        <button class="btn-primary" type="submit">Lưu lối tắt</button>
+      </div>
+    </form>
+  </div>
+
+  <div id="hydro-toast" class="hydro-toast" role="status"></div>
+
+  <script src="themes.js"></script>
+  <script src="sketch_boot.js"></script>
+  <script src="newtab.js"></script>
+</body>
+</html>

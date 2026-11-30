@@ -1,0 +1,25 @@
+{
+  "manifest_version": 3,
+  "name": "Hydro Chrome — WLOP Cosmic Frame",
+  "version": "1.0.0",
+  "description": "Starlight Amber & Midnight Blue chrome frame colors synced with Hydro Live Theme.",
+  "theme": {
+    "colors": {
+      "frame": [4, 8, 18],
+      "frame_inactive": [7, 12, 24],
+      "toolbar": [8, 15, 32],
+      "tab_text": [248, 250, 252],
+      "tab_background_text": [224, 208, 178],
+      "tab_background_text_inactive": [148, 160, 178],
+      "bookmark_text": [241, 232, 210],
+      "omnibox_background": [9, 16, 36],
+      "omnibox_text": [254, 249, 235],
+      "ntp_background": [4, 8, 18],
+      "ntp_text": [248, 250, 252],
+      "toolbar_button_icon": [251, 191, 36]
+    },
+    "tints": {
+      "buttons": [0.12, 0.90, 0.60]
+    }
+  }
+}

@@ -69,7 +69,7 @@ pub fn resolve_root_dir() -> PathBuf {
             }
         }
     }
-    PathBuf::from(r"D:\mod\hydro-chrome-theme")
+    std::env::current_dir().unwrap_or_else(|_| PathBuf::from("."))
 }
 
 pub fn default_config_map() -> Map<String, Value> {
