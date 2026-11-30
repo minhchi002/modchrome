@@ -173,8 +173,9 @@ fn run_chrome_launcher(extra_args: &[String]) {
     let chrome = locate_chrome_exe();
 
     let mut has_enable_features = false;
+    let mut has_disable_features = false;
     let mut has_source_shortcut = false;
-    let mut forwarded: Vec<String> = Vec::with_capacity(extra_args.len() + 2);
+    let mut forwarded: Vec<String> = Vec::with_capacity(extra_args.len() + 3);
 
     for arg in extra_args {
         if let Some(rest) = arg.strip_prefix("--enable-features=") {
@@ -189,6 +190,18 @@ fn run_chrome_launcher(extra_args: &[String]) {
                 }
             }
             forwarded.push(format!("--enable-features={merged}"));
+        } else if let Some(rest) = arg.strip_prefix("--disable-features=") {
+            has_disable_features = true;
+            let mut merged = rest.to_string();
+            for feat in ["kNtpFooter", "NtpFooter"] {
+                if !merged.split(',').any(|x| x.trim() == feat) {
+                    if !merged.is_empty() {
+                        merged.push(',');
+                    }
+                    merged.push_str(feat);
+                }
+            }
+            forwarded.push(format!("--disable-features={merged}"));
         } else {
             if arg.starts_with("--source-shortcut-location=") {
                 has_source_shortcut = true;
@@ -202,6 +215,9 @@ fn run_chrome_launcher(extra_args: &[String]) {
             "--enable-features=kGlassFrame,kDesktopGlowUp,kGlassExpandOnHoverEnabled,kRoundedIcons,kWebUIRoundedIcons"
                 .to_string(),
         );
+    }
+    if !has_disable_features {
+        forwarded.push("--disable-features=kNtpFooter,NtpFooter".to_string());
     }
     if !has_source_shortcut {
         forwarded.push("--source-shortcut-location=desktop".to_string());

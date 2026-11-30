@@ -138,7 +138,7 @@
     overlayFill: 'scale',
     overlaySmartGlow: true,
     overlayAutoPause: true,
-    overlayToolbarPx: 98,
+    overlayToolbarPx: 124,
     dwmBorderEnabled: true,
     webScrollbars: true,
     webDarkGlass: false,

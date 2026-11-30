@@ -52,13 +52,14 @@ use windows::Win32::System::Com::{
 use windows::Win32::System::LibraryLoader::{GetModuleHandleW, GetProcAddress, LoadLibraryW};
 use windows::Win32::System::Threading::{GetCurrentProcess, OpenProcess, PROCESS_QUERY_LIMITED_INFORMATION, SetProcessWorkingSetSize};
 use windows::Win32::UI::Accessibility::{HWINEVENTHOOK, SetWinEventHook, UnhookWinEvent};
+use windows::Win32::UI::HiDpi::GetDpiForWindow;
 use windows::Win32::UI::WindowsAndMessaging::{
     CHILDID_SELF, CreateWindowExW, DefWindowProcW, DestroyWindow, DispatchMessageW, EnumWindows,
     EVENT_OBJECT_DESTROY, EVENT_OBJECT_HIDE, EVENT_OBJECT_LOCATIONCHANGE, EVENT_OBJECT_SHOW,
     EVENT_SYSTEM_FOREGROUND, EVENT_SYSTEM_MINIMIZEEND, EVENT_SYSTEM_MINIMIZESTART, GWL_EXSTYLE,
     GWL_STYLE, GWLP_HWNDPARENT, GWLP_USERDATA, GW_HWNDPREV, GetClassNameW, GetClientRect,
     GetForegroundWindow, GetMessageW, GetWindow, GetWindowLongPtrW, GetWindowThreadProcessId,
-    HTTRANSPARENT, IDC_ARROW, IsIconic, IsWindow, IsWindowVisible, KillTimer, LWA_ALPHA,
+    HWND_TOP, HTTRANSPARENT, IDC_ARROW, IsIconic, IsWindow, IsWindowVisible, KillTimer, LWA_ALPHA,
     LoadCursorW, MSG, OBJID_WINDOW, PostMessageW, PostQuitMessage, RegisterClassExW,
     SWP_HIDEWINDOW, SWP_NOACTIVATE, SWP_NOMOVE, SWP_NOSIZE, SWP_NOZORDER, SWP_SHOWWINDOW,
     SetCoalescableTimer, SetLayeredWindowAttributes, SetWindowLongPtrW, SetWindowPos,
@@ -949,18 +950,33 @@ impl OverlayState {
         if !self.is_shown {
             return;
         }
-        let Ok(prev) = (unsafe { GetWindow(owner, GW_HWNDPREV) }) else {
-            return;
+        let mut cursor = owner;
+        let mut non_topmost_prev = HWND::default();
+        for _ in 0..32 {
+            let Ok(prev) = (unsafe { GetWindow(cursor, GW_HWNDPREV) }) else {
+                break;
+            };
+            if prev.0.is_null() {
+                break;
+            }
+            if prev == self.hwnd {
+                return;
+            }
+            let ex = unsafe { GetWindowLongPtrW(prev, GWL_EXSTYLE) } as u32;
+            if (ex & WS_EX_TOPMOST.0) != 0 {
+                cursor = prev;
+                continue;
+            }
+            non_topmost_prev = prev;
+            break;
+        }
+        let insert_after = if !non_topmost_prev.0.is_null() {
+            non_topmost_prev
+        } else {
+            HWND_TOP
         };
-        if prev.0.is_null() || prev == self.hwnd {
-            return;
-        }
-        let ex = unsafe { GetWindowLongPtrW(prev, GWL_EXSTYLE) } as u32;
-        if (ex & WS_EX_TOPMOST.0) != 0 {
-            return;
-        }
         unsafe {
-            let _ = SetWindowPos(self.hwnd, prev, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
+            let _ = SetWindowPos(self.hwnd, insert_after, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
         }
     }
 
@@ -1046,8 +1062,14 @@ impl OverlayState {
         let fill = FillMode::from_str(&self.directive.fill_mode);
         let (y_limit_norm, feather_norm) = if self.directive.scope == "chrome_bar" {
             let wh = self.win_h.max(120) as f32;
-            let bar_px = self.directive.toolbar_height_px as f32;
-            ((bar_px / wh).clamp(0.05, 0.45), (18.0 / wh).clamp(0.008, 0.06))
+            let dpi = if self.owner_hwnd != 0 {
+                let d = unsafe { GetDpiForWindow(HWND(self.owner_hwnd as *mut c_void)) };
+                if d >= 72 { d as f32 / 96.0 } else { 1.0 }
+            } else {
+                1.0
+            };
+            let bar_px = (self.directive.toolbar_height_px as f32) * dpi;
+            ((bar_px / wh).clamp(0.05, 0.45), ((20.0 * dpi) / wh).clamp(0.008, 0.07))
         } else {
             (2.0, 0.0)
         };
@@ -1306,7 +1328,10 @@ pub fn run_overlay_loop(bridge: Arc<ServerBridge>) {
 
     *bridge.overlay_hwnd.lock().unwrap_or_else(|e| e.into_inner()) = hwnd.0 as isize;
     let state_ptr = Box::into_raw(Box::new(state));
-    unsafe { SetWindowLongPtrW(hwnd, GWLP_USERDATA, state_ptr as isize) };
+    unsafe {
+        SetWindowLongPtrW(hwnd, GWLP_USERDATA, state_ptr as isize);
+        let _ = PostMessageW(hwnd, WM_APP_CONFIG, WPARAM(0), LPARAM(0));
+    }
 
     let mut msg = MSG::default();
     unsafe {

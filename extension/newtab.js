@@ -633,8 +633,8 @@
     $('cfg-overlay-scope').value = config.overlayScope || 'chrome_bar';
     $('cfg-overlay-opacity').value = String(config.overlayOpacity ?? 34);
     $('val-overlay-opacity').textContent = `${config.overlayOpacity ?? 34}%`;
-    $('cfg-overlay-toolbar').value = String(config.overlayToolbarPx ?? 98);
-    $('val-overlay-toolbar').textContent = `${config.overlayToolbarPx ?? 98}px`;
+    $('cfg-overlay-toolbar').value = String(config.overlayToolbarPx ?? 124);
+    $('val-overlay-toolbar').textContent = `${config.overlayToolbarPx ?? 124}px`;
     $('cfg-overlay-fill').value = config.overlayFill || 'scale';
     $('cfg-smart-glow').checked = config.overlaySmartGlow !== false;
     $('cfg-autopause').checked = config.overlayAutoPause !== false;
